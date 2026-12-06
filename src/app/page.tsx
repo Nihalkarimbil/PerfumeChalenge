@@ -3,64 +3,61 @@
 import Image from "next/image";
 import {
   CheckCircle,
+  FacebookLogo,
+  InstagramLogo,
   ShareNetwork,
   Trophy,
   UsersThree,
 } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useGetPublicUnitsQuery, useGetStatsQuery } from "@/lib/api";
+import Skeleton from "@/components/Skeleton";
+import CountUp from "@/components/CountUp";
 
-// Update these values whenever the committee receives new campaign totals.
-const campaign = {
-  acceptedCount: 339,
-  topTeams: [
-    { name: "WARD 01", count: 63 },
-    { name: "WARD 02", count: 48 },
-    { name: "WARD 03", count: 41 },
-  ],
-};
+const podiumStyles = [
+  {
+    card: "border-[#e8c46e] bg-[linear-gradient(105deg,#fff5d9,#ffffff)] shadow-[0_9px_23px_rgba(168,117,24,0.16)]",
+    badge: "bg-[#c58d16] text-white",
+    count: "bg-[linear-gradient(110deg,#b98114,#e1b344)]",
+  },
+  {
+    card: "border-[#c6d2dc] bg-[linear-gradient(105deg,#eef3f7,#ffffff)] shadow-[0_9px_23px_rgba(99,119,137,0.14)]",
+    badge: "bg-[#8798a7] text-white",
+    count: "bg-[linear-gradient(110deg,#718595,#a6b7c4)]",
+  },
+  {
+    card: "border-[#dfb79d] bg-[linear-gradient(105deg,#fff0e5,#ffffff)] shadow-[0_9px_23px_rgba(160,99,66,0.14)]",
+    badge: "bg-[#b97950] text-white",
+    count: "bg-[linear-gradient(110deg,#a96743,#d3956b)]",
+  },
+];
 
-function CountUp({
-  value,
-  duration = 1200,
-}: {
-  value: number;
-  duration?: number;
-}) {
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDisplayValue(value);
-      return;
-    }
-
-    let animationFrame = 0;
-    let startTime: number | undefined;
-
-    const animate = (time: number) => {
-      startTime ??= time;
-      const progress = Math.min((time - startTime) / duration, 1);
-      const easedProgress = 1 - Math.pow(1 - progress, 3);
-
-      setDisplayValue(Math.round(value * easedProgress));
-
-      if (progress < 1) animationFrame = window.requestAnimationFrame(animate);
-    };
-
-    animationFrame = window.requestAnimationFrame(animate);
-    return () => window.cancelAnimationFrame(animationFrame);
-  }, [duration, value]);
-
-  return <>{displayValue}</>;
-}
 
 export default function Home() {
   const [notice, setNotice] = useState("");
+  const { data: campaign, isLoading: statsLoading, isError: statsError } = useGetStatsQuery();
+  const { data: units = [], isLoading: unitsLoading, isError: unitsError } = useGetPublicUnitsQuery();
+  const rankedUnits = [...units].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const [visibleCount, setVisibleCount] = useState(5);
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  const hasMoreUnits = visibleCount < rankedUnits.length;
+
+  useEffect(() => {
+    if (!hasMoreUnits || !loadMoreRef.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        setVisibleCount((count) => Math.min(count + 5, rankedUnits.length));
+      }
+    }, { rootMargin: "0px 0px 100px 0px" });
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [hasMoreUnits, visibleCount, rankedUnits.length]);
 
   async function shareCampaign() {
     const shareData = {
-      title: "Athher Perfume Challenge",
-      text: "Support the Athher Perfume Challenge by Pandikkad Panchayath MSF Committee.",
+      title: "Attar Perfume Challenge",
+      text: "Support the Attar Perfume Challenge by Pandikkad Panchayath MSF Committee.",
       url: window.location.href,
     };
 
@@ -78,18 +75,35 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#eef3fb_0%,#f8edf3_52%,#fff5f2_100%)] font-sans text-[#52263a]">
-      <section className="relative mx-auto aspect-[4/3] w-full max-w-[760px] overflow-hidden bg-[#fdf9f6]">
-        <Image
-          className="object-cover object-[center_70%]"
-          src="/perfume-campaign-banner20.jpg"
-          alt="Athher Perfume Challenge campaign poster, December 5 to December 20, 2026"
-          fill
-          priority
-          sizes="(min-width: 760px) 760px, 100vw"
-        />
+      <section className="relative mx-auto aspect-[4/3] w-full max-w-[760px] bg-[#fdf9f6]">
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute inset-y-0 left-1/2 aspect-[1523/1033] h-full -translate-x-1/2">
+            <Image
+              className="object-cover"
+              src="/attar-banner-background.webp"
+              alt="Attar Perfume Challenge campaign poster, December 5 to December 20, 2026"
+              fill
+              priority
+              sizes="(min-width: 760px) 840px, 111vw"
+            />
+            <span aria-hidden="true" className="attar-bottle attar-bottle-left absolute left-[9%] top-[46%] aspect-[1012/1554] w-[15%]">
+              <Image src="/attar-bottle-left.webp" alt="" fill priority sizes="(min-width: 760px) 126px, 17vw" />
+            </span>
+            <span aria-hidden="true" className="attar-bottle attar-bottle-right absolute left-[79%] top-[40%] aspect-[887/1774] w-[15%]">
+              <Image src="/attar-bottle-right.webp" alt="" fill priority sizes="(min-width: 760px) 126px, 17vw" />
+            </span>
+          </div>
+        </div>
+        <div className="absolute -bottom-9 left-1/2 z-20 flex w-[88%] max-w-[340px] -translate-x-1/2 items-center justify-center gap-3 rounded-[22px] shadow-2xs  bg-[#fff0e9] px-4 py-2.5 text-[#216d55] ">
+          <span className="text-[29px] font-extrabold leading-none tracking-[-0.08em]">msf</span>
+          <span aria-hidden="true" className="h-8 w-px rotate-[16deg] bg-[#e68da0]" />
+          <strong className="text-[11px] font-bold leading-[1.25] tracking-[0.01em] sm:text-xs">
+            Pandikkad Panchayath<br />Committee
+          </strong>
+        </div>
       </section>
 
-      <section className="relative z-10 mx-auto -mt-[34px] w-full max-w-[760px] rounded-t-[38px] bg-[#fffaf9] px-[22px] pt-6 pb-36 shadow-[0_-8px_30px_rgba(130,58,91,0.12)] md:-mt-[46px] md:px-[30px] max-[390px]:px-4">
+      <section className="relative z-10 mx-auto -mt-[34px] w-full max-w-[760px] rounded-t-[38px] bg-[#fffaf9] px-[22px] pt-16 pb-12 shadow-[0_-8px_30px_rgba(130,58,91,0.12)] md:-mt-[46px] md:px-[30px] max-[390px]:px-4">
         <section
           className="my-[22px] rounded-[25px] bg-[linear-gradient(105deg,#e84f73,#f45f83_48%,#f58a7d)] px-5 pt-[23px] pb-[18px] text-center text-white shadow-[0_13px_26px_rgba(216,70,111,0.24)]"
           aria-label="Challenge count"
@@ -101,62 +115,84 @@ export default function Home() {
             <UsersThree size={38} weight="light" />
             <strong
               className="text-[43px] leading-[1.15]"
-              aria-label={`${campaign.acceptedCount} supporters`}
+              aria-busy={statsLoading}
+              aria-label={campaign ? `${campaign.acceptedCount} supporters` : statsLoading ? "Loading supporter count" : "Supporter count unavailable"}
             >
-              <CountUp value={campaign.acceptedCount} />
+              {campaign || statsLoading ? <CountUp value={campaign?.acceptedCount ?? 0} /> : "—"}
             </strong>
           </div>
           <small className="text-[13px] tracking-[0.04em] opacity-85">
-            People supporting the fundraiser
+            People supporting the Challenge
           </small>
+          {statsError && <p className="mt-2 text-xs">Live count is temporarily unavailable.</p>}
         </section>
 
-        <section className="pt-7" aria-labelledby="leaders-title">
+        <section data-aos="fade-up" className="pt-7" aria-labelledby="leaders-title">
           <div className="mb-[18px] flex items-end justify-between px-[3px]">
             <div>
               <span className="text-xs font-extrabold tracking-[0.13em] text-[#42aeba]">
-                CAMPAIGN LEADERS
+                CAMPAIGN UNITS
               </span>
               <h2
                 className="mt-1.5 text-2xl font-bold leading-[1.2] tracking-[-0.03em]"
                 id="leaders-title"
               >
-                Top teams
+                All units
               </h2>
             </div>
             <Trophy className="text-[#42aeba]" size={34} weight="duotone" />
           </div>
 
           <div className="grid gap-3">
-            {campaign.topTeams.map((team, index) => (
+            {unitsLoading && Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className="grid min-h-[82px] grid-cols-[43px_1fr_112px] items-center rounded-3xl border border-[#f3dde5] bg-white px-3 shadow-[0_7px_17px_rgba(98,48,72,0.08)] max-[390px]:grid-cols-[42px_1fr_96px]" aria-hidden="true">
+                <Skeleton className="size-8 rounded-full" />
+                <div className="grid gap-2 px-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-3 w-32 max-w-full" /></div>
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ))}
+            {rankedUnits.slice(0, visibleCount).map((unit, index) => (
               <article
-                className="grid min-h-[82px] grid-cols-[43px_1fr_112px] items-center overflow-hidden rounded-3xl border border-[#f3dde5] bg-white shadow-[0_7px_17px_rgba(98,48,72,0.08)] max-[390px]:grid-cols-[42px_1fr_96px]"
-                key={team.name}
+                data-aos="fade-up"
+                data-aos-delay={Math.min(index * 75, 225)}
+                className={`grid min-h-[82px] grid-cols-[43px_1fr_112px] items-center overflow-hidden rounded-3xl border max-[390px]:grid-cols-[42px_1fr_96px] ${podiumStyles[index]?.card ?? "border-[#f3dde5] bg-white shadow-[0_7px_17px_rgba(98,48,72,0.08)]"}`}
+                key={unit.name}
               >
-                <span className="ml-2.5 grid size-[34px] place-items-center rounded-full bg-[#fff1cf] text-xs font-bold text-[#9b6c16]">
+                <span aria-label={`Position ${index + 1}`} className={`ml-2.5 grid size-[34px] place-items-center rounded-full text-xs font-bold ${podiumStyles[index]?.badge ?? "bg-[#fff1cf] text-[#9b6c16]"}`}>
                   {index + 1}
                 </span>
                 <div className="grid pl-2">
                   <strong className="text-sm tracking-[0.03em]">
-                    {team.name}
+                    {unit.name}
                   </strong>
                   <small className="text-[10px] text-[#8a6f7a]">
                     Challenge supporters
                   </small>
                 </div>
                 <span
-                  className="flex h-full items-center justify-center gap-[7px] bg-[linear-gradient(110deg,#359ca9,#56bec5)] text-lg font-bold text-white max-[390px]:text-base"
-                  aria-label={`${team.count} supporters`}
+                  className={`flex h-full items-center justify-center gap-[7px] text-lg font-bold text-white max-[390px]:text-base ${podiumStyles[index]?.count ?? "bg-[linear-gradient(110deg,#359ca9,#56bec5)]"}`}
+                  aria-label={`${unit.count} supporters`}
                 >
                   <UsersThree className="size-6" weight="light" />
-                  <CountUp value={team.count} duration={900 + index * 180} />
+                  <CountUp value={unit.count} duration={900 + index * 180} />
                 </span>
               </article>
             ))}
+            {unitsError && <p role="alert" className="rounded-2xl bg-white p-5 text-sm text-[#8a6f7a]">Unit list is temporarily unavailable.</p>}
+            {!unitsLoading && !unitsError && rankedUnits.length === 0 && <p className="rounded-2xl bg-white p-5 text-sm text-[#8a6f7a]">No units yet.</p>}
           </div>
+          {hasMoreUnits && (
+            <div ref={loadMoreRef} className="mt-5 text-center">
+              <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 5, rankedUnits.length))} className="min-h-11 rounded-xl border border-[#e8d4dd] bg-white px-5 text-sm font-bold text-[#52263a] hover:bg-[#fff1f5]">
+                Show more units
+              </button>
+              <p role="status" className="mt-2 text-xs text-[#8a6f7a]">Showing {Math.min(visibleCount, rankedUnits.length)} of {rankedUnits.length} units</p>
+            </div>
+          )}
         </section>
 
         <section
+          data-aos="fade-up"
           id="join"
           className="mt-[30px] scroll-mt-6 rounded-[28px] bg-[linear-gradient(145deg,#236d78,#43aeba_70%,#55bcc3)] px-5 py-6 text-white shadow-[0_14px_30px_rgba(49,139,151,0.23)]"
         >
@@ -169,7 +205,7 @@ export default function Home() {
                 HOW IT WORKS
               </small>
               <h2 className="mt-1 text-[23px] font-bold leading-[1.25]">
-                Take the Athher challenge
+                Take the Attar challenge
               </h2>
             </div>
           </div>
@@ -177,7 +213,7 @@ export default function Home() {
           <ol className="my-[22px] grid list-none gap-4 p-0">
             {[
               [
-                "Get your Athher",
+                "Get your Attar",
                 "Purchase a bottle through the Pandikkad Panchayath MSF Committee.",
               ],
               [
@@ -214,9 +250,30 @@ export default function Home() {
           </button>
         </section>
 
-        <div className="mt-12 text-center text-sm font-semibold tracking-[0.08em] text-[#8a6f7a]">
-          msf Pandikkad Panchayath Committee
-        </div>
+        <footer data-aos="fade-up" className="mt-10 border-t border-[#ead9df] pt-8 text-center">
+          <span className="text-3xl font-extrabold leading-none tracking-[-0.08em] text-[#216d55]">msf</span>
+          <p className="mt-2 text-sm font-semibold tracking-[0.04em] text-[#52263a]">
+            Pandikkad Panchayath Committee
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-5" aria-label="Social media">
+            <a
+              href="https://www.instagram.com/msf_pandikkad_panchayath"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 rounded-lg text-sm font-medium text-[#bd4566] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#bd4566]"
+            >
+              <InstagramLogo size={25} weight="duotone" aria-hidden="true" /> Instagram
+            </a>
+            <a
+              href="https://www.facebook.com/share/1azuf9GftW/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 rounded-lg text-sm font-medium text-[#4267a3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4267a3]"
+            >
+              <FacebookLogo size={25} weight="duotone" aria-hidden="true" /> Facebook
+            </a>
+          </div>
+        </footer>
       </section>
 
       <div

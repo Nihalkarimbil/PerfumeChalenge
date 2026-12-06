@@ -1,6 +1,65 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Poppins", Arial, sans-serif;
+  --font-sans: "Outfit", Arial, sans-serif;
+}
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes attar-enter-left {
+  from { opacity: 0; transform: translate3d(-170%, 0, 0) rotate(-10deg); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+@keyframes attar-enter-right {
+  from { opacity: 0; transform: translate3d(170%, 0, 0) rotate(10deg); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+@keyframes attar-float-left {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -2%, 0) rotate(-2deg); }
+}
+
+@keyframes attar-float-right {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -1.5%, 0) rotate(1.5deg); }
+}
+
+.attar-bottle-left {
+  animation: attar-enter-left 900ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    attar-float-left 3.2s ease-in-out 900ms infinite;
+}
+
+.attar-bottle-right {
+  animation: attar-enter-right 900ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    attar-float-right 3.6s ease-in-out 900ms infinite;
+}
+
+dialog[open] {
+  animation: dialog-enter 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  dialog[open] {
+    animation: none !important;
+  }
+
+  .attar-bottle {
+    animation: none !important;
+  }
 }

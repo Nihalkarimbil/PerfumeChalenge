@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "aos/dist/aos.css";
+import StoreProvider from "./StoreProvider";
+import AosInitializer from "./AosInitializer";
 
 export const metadata: Metadata = {
-  title: "Athher Perfume Challenge | Pandikkad Panchayath MSF",
-  description: "Support the Athher Perfume Challenge fundraising campaign organised by Pandikkad Panchayath MSF Committee.",
+  title: "Attar Challenge | Pandikkad Panchayath MSF",
+  description: "Support the Attar Challenge organised by Pandikkad Panchayath MSF Committee.",
+  icons: { icon: { url: "/msfpkdlogo.jpeg", type: "image/jpeg" } },
 };
 
 export const viewport: Viewport = {
@@ -14,8 +18,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body><StoreProvider><AosInitializer />{children}</StoreProvider></body>
     </html>
   );
 }
