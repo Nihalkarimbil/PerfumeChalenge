@@ -2,6 +2,8 @@
 
 import { DownloadSimple, ImageSquare, ShareNetwork, X } from "@phosphor-icons/react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ConfigProvider, Form, Select } from "antd";
+import { useGetPublicUnitsQuery } from "@/lib/api";
 
 const WIDTH = 4300;
 const HEIGHT = 5100;
@@ -13,6 +15,7 @@ function drawPoster(
   frame: HTMLImageElement,
   photo: HTMLImageElement | null,
   name: string,
+  unit: string,
   zoom: number,
   horizontal: number,
   vertical: number,
@@ -42,23 +45,28 @@ function drawPoster(
   if (name.trim()) {
     const label = name.trim();
     const centerX = 2490;
-    const centerY = 3310;
-    const maxTextWidth = 1180;
+    const maxTextWidth = 2100;
     let fontSize = 112;
-    context.font = `700 ${fontSize}px Arial, sans-serif`;
-    while (context.measureText(label).width > maxTextWidth && fontSize > 48) {
+    context.font = `600 ${fontSize}px Arial, sans-serif`;
+    while (context.measureText(label).width > maxTextWidth && fontSize > 50) {
       fontSize -= 2;
-      context.font = `700 ${fontSize}px Arial, sans-serif`;
+      context.font = `600 ${fontSize}px Arial, sans-serif`;
     }
-    const pillWidth = Math.min(1420, context.measureText(label).width + 170);
-    context.fillStyle = "rgba(111, 18, 68, 0.88)";
-    context.beginPath();
-    context.roundRect(centerX - pillWidth / 2, centerY - 92, pillWidth, 184, 92);
-    context.fill();
-    context.fillStyle = "#fff";
+    context.fillStyle = "#32252b";
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.fillText(label, centerX, centerY + 3, maxTextWidth);
+    context.fillText(label, centerX, 3900, maxTextWidth);
+
+    if (unit) {
+      const unitLabel = `Unit: ${unit}`;
+      let unitFontSize = 82;
+      context.font = `500 ${unitFontSize}px Arial, sans-serif`;
+      while (context.measureText(unitLabel).width > maxTextWidth && unitFontSize > 44) {
+        unitFontSize -= 2;
+        context.font = `500 ${unitFontSize}px Arial, sans-serif`;
+      }
+      context.fillText(unitLabel, centerX, 4040, maxTextWidth);
+    }
   }
 }
 
@@ -83,12 +91,14 @@ export default function SocialWaveCreator() {
   const [frame, setFrame] = useState<HTMLImageElement | null>(null);
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null);
   const [name, setName] = useState("");
+  const [selectedUnit, setSelectedUnit] = useState("");
   const [zoom, setZoom] = useState(1);
   const [horizontal, setHorizontal] = useState(0);
   const [vertical, setVertical] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const { data: units = [], isLoading: unitsLoading, isError: unitsError } = useGetPublicUnitsQuery(undefined, { skip: !isOpen });
 
   useEffect(() => {
     return () => {
@@ -108,11 +118,11 @@ export default function SocialWaveCreator() {
   useEffect(() => {
     if (!frame || !previewRef.current) return;
     try {
-      drawPoster(previewRef.current, frame, photo, name, zoom, horizontal, vertical, PREVIEW_WIDTH);
+      drawPoster(previewRef.current, frame, photo, name, selectedUnit, zoom, horizontal, vertical, PREVIEW_WIDTH);
     } catch {
       setMessage("The preview could not be created in this browser.");
     }
-  }, [frame, photo, name, zoom, horizontal, vertical]);
+  }, [frame, photo, name, selectedUnit, zoom, horizontal, vertical]);
 
   async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -148,7 +158,7 @@ export default function SocialWaveCreator() {
   async function makeFile(): Promise<File> {
     if (!frame || !photo || !name.trim()) throw new Error("Add a photo and name first.");
     const canvas = document.createElement("canvas");
-    drawPoster(canvas, frame, photo, name, zoom, horizontal, vertical, WIDTH);
+    drawPoster(canvas, frame, photo, name, selectedUnit, zoom, horizontal, vertical, WIDTH);
     const blob = await canvasBlob(canvas);
     return new File([blob], "attar-social-wave.png", { type: "image/png" });
   }
@@ -228,6 +238,24 @@ export default function SocialWaveCreator() {
           <div>
             <label htmlFor="wave-name" className="mb-2 block text-sm font-bold">Your name</label>
             <input id="wave-name" type="text" maxLength={40} value={name} onChange={(event) => setName(event.target.value)} placeholder="Enter your name" className="min-h-12 w-full rounded-2xl border border-[#e7bbce] bg-white px-4 text-sm outline-none focus:border-[#d03e71] focus:ring-2 focus:ring-[#d03e71]/20" />
+          </div>
+
+          <div>
+            <ConfigProvider theme={{ token: { colorPrimary: "#c92d67", borderRadius: 14, controlHeightLG: 48 } }}>
+              <Form layout="vertical" initialValues={{ unit: "" }} onValuesChange={(_, values) => setSelectedUnit(values.unit ?? "")}>
+                <Form.Item name="unit" label={<span className="text-sm font-bold text-[#52263a]">Unit (optional)</span>} style={{ marginBottom: 0 }}>
+                  <Select
+                    size="large"
+                    showSearch
+                    optionFilterProp="label"
+                    getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
+                    options={[{ value: "", label: "No unit" }, ...units.map((item) => ({ value: item.name, label: item.name }))]}
+                  />
+                </Form.Item>
+              </Form>
+            </ConfigProvider>
+            {unitsLoading && <p className="mt-1 text-xs text-[#806875]">Loading units...</p>}
+            {unitsError && <p className="mt-1 text-xs text-[#9f2556]">Unit list is unavailable. You can still create an image without a unit.</p>}
           </div>
 
           {photo && <div className="grid gap-3 rounded-2xl bg-[#fff7fa] p-4">

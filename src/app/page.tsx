@@ -121,7 +121,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative z-10 mx-auto -mt-[34px] w-full max-w-[760px] rounded-t-[38px] bg-[#fffaf9] px-[22px] pt-16 pb-12 shadow-[0_-8px_30px_rgba(130,58,91,0.12)] md:-mt-[46px] md:px-[30px] max-[390px]:px-4">
+      <section className="relative z-10 mx-auto -mt-[34px] w-full max-w-[760px] rounded-t-[38px] bg-[#fffaf9] px-[22px] pt-16 pb-6 shadow-[0_-8px_30px_rgba(130,58,91,0.12)] md:-mt-[46px] md:px-[30px] max-[390px]:px-4">
         <section
           className="my-[22px] rounded-[25px] bg-[linear-gradient(105deg,#e84f73,#f45f83_48%,#f58a7d)] px-5 pt-[23px] pb-[18px] text-center text-white shadow-[0_13px_26px_rgba(216,70,111,0.24)]"
           aria-label="Challenge count"
@@ -150,8 +150,8 @@ export default function Home() {
           {statsError && <p className="mt-2 text-xs">Live count is temporarily unavailable.</p>}
         </section>
 
-        <section data-aos="fade-up" className="pt-7" aria-labelledby="leaders-title">
-          <div className="mb-[18px] flex items-end justify-between px-[3px]">
+        <section data-aos="fade-up" className="pt-3" aria-labelledby="leaders-title">
+          <div className="mb-[10px] flex items-end justify-between px-[3px]">
             <div>
               <span className="text-xs font-extrabold tracking-[0.13em] text-[#42aeba]">
                 CAMPAIGN UNITS
