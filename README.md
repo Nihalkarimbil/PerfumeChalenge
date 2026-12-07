@@ -10,4 +10,4 @@ Frontend requests use RTK Query. Next.js API routes check the admin session and 
 
 Page sections animate on scroll with AOS, and campaign data shows skeleton placeholders while loading. Reduced motion system preferences disable the animations.
 
-The public page has a floating button that opens the social wave image maker using `public/P012.png`. Visitors can upload a JPG, PNG, or WebP photo, enter a name, optionally select a campaign unit with an Ant Design Form dropdown, adjust the photo, and download or share a full-resolution PNG. The name and selected unit appear below the photo. Composition happens entirely in the browser; photos and names are not sent to the API or stored on the server.
+The public page has a floating button that opens the social wave image maker using `public/P012.png`. Visitors can upload a JPG, PNG, or WebP photo, enter a name, search for a campaign unit or type any place name in an Ant Design Form field, adjust the photo, and download or share a full-resolution PNG. The name and optional place appear below the photo. Composition happens entirely in the browser; photos and names are not sent to the API or stored on the server.
