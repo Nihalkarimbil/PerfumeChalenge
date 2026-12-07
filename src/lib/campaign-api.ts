@@ -1,4 +1,4 @@
-export type Stats = { acceptedCount: number; topUnits: { name: string; count: number }[] };
+export type Stats = { acceptedCount: number; topUnits: { name: string; count: number }[]; lastUpdatedAt: string | null };
 export type Supporter = { id: string; unit: string; createdAt: string };
 export type Unit = { name: string; count: number; adjustableCount: number };
 export type PublicUnit = Pick<Unit, "name" | "count">;

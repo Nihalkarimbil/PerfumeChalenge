@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useGetPublicUnitsQuery, useGetStatsQuery } from "@/lib/api";
 import Skeleton from "@/components/Skeleton";
 import CountUp from "@/components/CountUp";
+import SocialWaveCreator from "@/components/SocialWaveCreator";
 
 const podiumStyles = [
   {
@@ -35,12 +36,29 @@ const podiumStyles = [
 
 export default function Home() {
   const [notice, setNotice] = useState("");
+  const [localUpdateTime, setLocalUpdateTime] = useState("");
   const { data: campaign, isLoading: statsLoading, isError: statsError } = useGetStatsQuery();
   const { data: units = [], isLoading: unitsLoading, isError: unitsError } = useGetPublicUnitsQuery();
   const rankedUnits = [...units].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const [visibleCount, setVisibleCount] = useState(5);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const hasMoreUnits = visibleCount < rankedUnits.length;
+
+  useEffect(() => {
+    if (!campaign?.lastUpdatedAt) {
+      setLocalUpdateTime("");
+      return;
+    }
+    const updatedAt = new Date(campaign.lastUpdatedAt);
+    setLocalUpdateTime(Number.isNaN(updatedAt.getTime()) ? "" : new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(updatedAt));
+  }, [campaign?.lastUpdatedAt]);
 
   useEffect(() => {
     if (!hasMoreUnits || !loadMoreRef.current || typeof IntersectionObserver === "undefined") return;
@@ -124,6 +142,11 @@ export default function Home() {
           <small className="text-[13px] tracking-[0.04em] opacity-85">
             People supporting the Challenge
           </small>
+          {campaign && (localUpdateTime || !campaign.lastUpdatedAt) && <p className="mt-2 text-xs text-white/90">
+            {localUpdateTime && campaign.lastUpdatedAt ? <>
+              Last updated: <time dateTime={campaign.lastUpdatedAt}>{localUpdateTime}</time>
+            </> : "No count updates recorded yet"}
+          </p>}
           {statsError && <p className="mt-2 text-xs">Live count is temporarily unavailable.</p>}
         </section>
 
@@ -249,6 +272,8 @@ export default function Home() {
             <ShareNetwork className="size-5" weight="bold" /> Share campaign
           </button>
         </section>
+
+        <SocialWaveCreator />
 
         <footer data-aos="fade-up" className="mt-10 border-t border-[#ead9df] pt-8 text-center">
           <span className="text-3xl font-extrabold leading-none tracking-[-0.08em] text-[#216d55]">msf</span>

@@ -54,10 +54,19 @@ export default function ManageClient() {
   const filteredUnits = units.filter((item) =>
     item.name.toLowerCase().includes(unitSearch.trim().toLowerCase()),
   );
-  const availableToSubtract =
-    units.find((item) => item.name === selectedUnit)?.adjustableCount ?? 0;
+  const selectedUnitData = units.find((item) => item.name === selectedUnit);
+  const currentUnitCount = selectedUnitData?.count ?? 0;
+  const availableToSubtract = selectedUnitData?.adjustableCount ?? 0;
   const maxAdjustment =
     adjustmentMode === "subtract" ? Math.min(10000, availableToSubtract) : 10000;
+  const adjustmentAmount = Number(countToAdd);
+  const canPreviewCount =
+    /^[1-9]\d*$/.test(countToAdd) &&
+    Number.isSafeInteger(adjustmentAmount) &&
+    adjustmentAmount <= maxAdjustment;
+  const resultingCount = canPreviewCount
+    ? currentUnitCount + (adjustmentMode === "subtract" ? -adjustmentAmount : adjustmentAmount)
+    : null;
   const unauthorized =
     supportersError &&
     "status" in supportersError &&
@@ -419,7 +428,7 @@ export default function ManageClient() {
             </div>
             <p className="mt-3 text-sm text-[#8a6f7a]">
               Current total:{" "}
-              {units.find((item) => item.name === selectedUnit)?.count ?? 0}
+              {currentUnitCount}
             </p>
             <p className="mt-1 text-sm text-[#8a6f7a]">
               Manually added: {availableToSubtract} available to subtract
@@ -469,6 +478,16 @@ export default function ManageClient() {
                   +
                 </button>
               </div>
+              <output htmlFor="support-count" aria-live="polite" className="rounded-xl border border-[#f0d5df] bg-[#fff7fa] px-4 py-3 text-sm text-[#52263a]">
+                {resultingCount === null ? (
+                  <span>Enter a valid amount to see the new total.</span>
+                ) : (
+                  <span>
+                    New total: <strong className="text-base text-[#b93054]">{resultingCount}</strong>
+                    <span className="ml-2 text-[#8a6f7a]">({currentUnitCount} {adjustmentMode === "subtract" ? "−" : "+"} {adjustmentAmount} = {resultingCount})</span>
+                  </span>
+                )}
+              </output>
               {countError && (
                 <p role="alert" className="text-sm text-[#bf315b]">
                   {countError}

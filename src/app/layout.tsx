@@ -7,7 +7,7 @@ import AosInitializer from "./AosInitializer";
 export const metadata: Metadata = {
   title: "Attar Challenge | Pandikkad Panchayath MSF",
   description: "Support the Attar Challenge organised by Pandikkad Panchayath MSF Committee.",
-  icons: { icon: { url: "/msfpkdlogo.jpeg", type: "image/jpeg" } },
+  icons: { icon: { url: "/P010.jpg", type: "image/jpeg" } },
 };
 
 export const viewport: Viewport = {
