@@ -209,23 +209,22 @@ export default function SocialWaveCreator() {
     <button type="button" onClick={() => { dialogRef.current?.showModal(); setIsOpen(true); }} className="fixed bottom-5 right-5 z-40 flex min-h-14 items-center gap-2 rounded-full bg-[#c92d67] px-5 text-sm font-bold text-white shadow-[0_10px_30px_rgba(105,25,63,0.35)] transition-transform hover:-translate-y-1 hover:bg-[#ae2055] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#c92d67] motion-reduce:transform-none sm:bottom-7 sm:right-7" aria-haspopup="dialog" aria-controls="social-wave">
       <ImageSquare size={22} weight="duotone" aria-hidden="true" /> Create social wave
     </button>
-    <dialog ref={dialogRef} id="social-wave" onClose={() => setIsOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }} className="m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-[940px] overflow-y-auto rounded-[28px] border-0 bg-white p-0 text-[#52263a] shadow-2xl backdrop:bg-[#211019]/70" aria-labelledby="social-wave-title">
-    <section className="p-5 sm:p-7" aria-labelledby="social-wave-title">
+    <dialog ref={dialogRef} id="social-wave" onClose={() => setIsOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }} className="m-auto max-h-[96dvh] w-[calc(100%-24px)] max-w-[940px] overflow-y-auto rounded-[28px] border-0 bg-white p-0 text-[#52263a] shadow-2xl backdrop:bg-[#211019]/70" aria-labelledby="social-wave-title">
+    <section className="p-4 sm:p-7" aria-labelledby="social-wave-title">
       <div className="flex items-start justify-between gap-3">
         <div>
       <span className="text-xs font-extrabold tracking-[0.13em] text-[#d03e71]">MAKE IT YOURS</span>
-      <h2 id="social-wave-title" className="mt-1 text-2xl font-bold tracking-[-0.03em]">Create your social wave image</h2>
+      <h2 id="social-wave-title" className="mt-1 text-xl font-bold tracking-[-0.03em]">Create your social wave image</h2>
         </div>
         <button type="button" onClick={() => dialogRef.current?.close()} className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fff0f6] text-[#9f2556] hover:bg-[#f9dce9] focus-visible:outline-2 focus-visible:outline-[#9f2556]" aria-label="Close social wave popup"><X size={20} weight="bold" aria-hidden="true" /></button>
       </div>
-      <p className="mt-2 text-sm leading-6 text-[#806875]">Add your photo and name to the campaign frame, then download or share it.</p>
+      <p className="mt-2 hidden text-sm leading-6 text-[#806875] sm:block">Add your photo and name to the campaign frame, then download or share it.</p>
 
-      <div className="mt-5 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
-        <div className="overflow-hidden rounded-[20px] bg-[#f8f0f4] shadow-inner">
-          {frame ? <canvas ref={previewRef} className="block h-auto w-full" role="img" aria-label="Preview of your campaign image" /> : <div className="grid aspect-[43/51] place-items-center text-sm text-[#806875]">Loading preview…</div>}
-        </div>
-
-        <div className="grid gap-4">
+      <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+        <div className="grid content-start gap-3">
+          <div className="mx-auto w-[27dvh] max-w-full overflow-hidden rounded-[20px] bg-[#f8f0f4] shadow-inner md:w-[31dvh] md:max-w-[300px]">
+            {frame ? <canvas ref={previewRef} className="block h-auto w-full" role="img" aria-label="Preview of your campaign image" /> : <div className="grid aspect-[43/51] place-items-center text-sm text-[#806875]">Loading preview…</div>}
+          </div>
           <div>
             <label htmlFor="wave-photo" className="mb-2 block text-sm font-bold">Your photo</label>
             <input ref={inputRef} id="wave-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} className="sr-only" />
@@ -234,6 +233,15 @@ export default function SocialWaveCreator() {
             </button>
             <p className="mt-1 text-xs text-[#806875]">JPG, PNG, or WebP; up to 15 MB.</p>
           </div>
+          <div className="grid gap-2 rounded-2xl bg-[#fff7fa] p-3">
+            <span className="text-sm font-bold">Adjust photo</span>
+            <label className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 text-xs font-medium text-[#806875]">Zoom <input type="range" min="1" max="2.5" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} disabled={!photo} className="w-full accent-[#d03e71] disabled:opacity-40" /></label>
+            <label className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 text-xs font-medium text-[#806875]">Horizontal <input type="range" min="-100" max="100" value={horizontal} onChange={(event) => setHorizontal(Number(event.target.value))} disabled={!photo} className="w-full accent-[#d03e71] disabled:opacity-40" /></label>
+            <label className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-2 text-xs font-medium text-[#806875]">Vertical <input type="range" min="-100" max="100" value={vertical} onChange={(event) => setVertical(Number(event.target.value))} disabled={!photo} className="w-full accent-[#d03e71] disabled:opacity-40" /></label>
+          </div>
+        </div>
+
+        <div className="grid gap-4">
 
           <div>
             <label htmlFor="wave-name" className="mb-2 block text-sm font-bold">Your name</label>
@@ -257,13 +265,6 @@ export default function SocialWaveCreator() {
             {unitsLoading && <p className="mt-1 text-xs text-[#806875]">Loading units...</p>}
             {unitsError && <p className="mt-1 text-xs text-[#9f2556]">Unit list is unavailable. You can still create an image without a unit.</p>}
           </div>
-
-          {photo && <div className="grid gap-3 rounded-2xl bg-[#fff7fa] p-4">
-            <span className="text-sm font-bold">Adjust photo</span>
-            <label className="grid gap-1 text-xs font-medium text-[#806875]">Zoom <input type="range" min="1" max="2.5" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full accent-[#d03e71]" /></label>
-            <label className="grid gap-1 text-xs font-medium text-[#806875]">Move left or right <input type="range" min="-100" max="100" value={horizontal} onChange={(event) => setHorizontal(Number(event.target.value))} className="w-full accent-[#d03e71]" /></label>
-            <label className="grid gap-1 text-xs font-medium text-[#806875]">Move up or down <input type="range" min="-100" max="100" value={vertical} onChange={(event) => setVertical(Number(event.target.value))} className="w-full accent-[#d03e71]" /></label>
-          </div>}
 
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
             <button type="button" disabled={!ready} onClick={download} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#c92d67] px-4 text-sm font-bold text-white hover:bg-[#ae2055] disabled:cursor-not-allowed disabled:opacity-50"><DownloadSimple size={20} aria-hidden="true" /> Download image</button>
