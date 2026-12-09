@@ -7,12 +7,14 @@ import {
   useAdjustSupportCountMutation,
   useAddSupporterMutation,
   useAddUnitMutation,
+  useEditUnitMutation,
   useGetStatsQuery,
   useGetSupportersQuery,
   useGetUnitsQuery,
   useLogoutMutation,
   useRemoveSupporterMutation,
 } from "@/lib/api";
+import type { Unit } from "@/lib/campaign-api";
 import Skeleton from "@/components/Skeleton";
 import CountUp from "@/components/CountUp";
 
@@ -21,6 +23,9 @@ export default function ManageClient() {
   const [unit, setUnit] = useState("");
   const [unitSearch, setUnitSearch] = useState("");
   const [newUnit, setNewUnit] = useState("");
+  const [newIsWingCommittee, setNewIsWingCommittee] = useState(false);
+  const [newQuota, setNewQuota] = useState("");
+  const [editingUnitName, setEditingUnitName] = useState<string | null>(null);
   const [unitError, setUnitError] = useState("");
   const unitDialog = useRef<HTMLDialogElement>(null);
   const countDialog = useRef<HTMLDialogElement>(null);
@@ -45,15 +50,19 @@ export default function ManageClient() {
     isLoading: unitsLoading,
   } = useGetUnitsQuery();
   const [addUnit, { isLoading: addingUnit }] = useAddUnitMutation();
+  const [editUnit, { isLoading: updatingUnit }] = useEditUnitMutation();
   const [adjustSupportCount, { isLoading: savingCount }] =
     useAdjustSupportCountMutation();
   const [addSupporter, { isLoading: adding }] = useAddSupporterMutation();
   const [removeSupporter, { isLoading: removing }] =
     useRemoveSupporterMutation();
   const [logout, { isLoading: loggingOut }] = useLogoutMutation();
-  const filteredUnits = units.filter((item) =>
-    item.name.toLowerCase().includes(unitSearch.trim().toLowerCase()),
-  );
+  const filteredUnits = units
+    .filter((item) => item.name.toLowerCase().includes(unitSearch.trim().toLowerCase()))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const completedQuotaUnits = units
+    .filter((item) => item.quota != null && item.count >= item.quota)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const selectedUnitData = units.find((item) => item.name === selectedUnit);
   const currentUnitCount = selectedUnitData?.count ?? 0;
   const availableToSubtract = selectedUnitData?.adjustableCount ?? 0;
@@ -97,14 +106,21 @@ export default function ManageClient() {
   async function saveUnit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = newUnit.trim().toUpperCase();
+    const quota = newQuota.trim() ? Number(newQuota) : null;
     if (!name || name.length > 80) {
       setUnitError("Enter a unit name of 1 to 80 characters.");
       return;
     }
+    if (quota !== null && (!/^[1-9]\d*$/.test(newQuota) || !Number.isSafeInteger(quota))) {
+      setUnitError("Enter a positive whole number for the quota, or leave it blank.");
+      return;
+    }
     try {
-      const created = await addUnit(name).unwrap();
-      setUnit(created.name);
-      setNotice(`${created.name} added.`);
+      const saved = editingUnitName
+        ? await editUnit({ currentName: editingUnitName, name, iswingcommittee: newIsWingCommittee, quota }).unwrap()
+        : await addUnit({ name, iswingcommittee: newIsWingCommittee, quota }).unwrap();
+      setUnit(saved.name);
+      setNotice(editingUnitName ? `${editingUnitName} updated.` : `${saved.name} added.`);
       unitDialog.current?.close();
     } catch (error) {
       setUnitError(
@@ -113,13 +129,31 @@ export default function ManageClient() {
           "status" in error &&
           error.status === 409
           ? "This unit already exists."
-          : "The unit could not be added. Please try again.",
+          : "The unit could not be saved. Please try again.",
       );
     }
   }
 
   function closeUnitDialog() {
     unitDialog.current?.close();
+  }
+
+  function openNewUnitDialog() {
+    setEditingUnitName(null);
+    setNewUnit("");
+    setNewIsWingCommittee(false);
+    setNewQuota("");
+    setUnitError("");
+    unitDialog.current?.showModal();
+  }
+
+  function openEditUnitDialog(item: Unit) {
+    setEditingUnitName(item.name);
+    setNewUnit(item.name);
+    setNewIsWingCommittee(item.iswingcommittee);
+    setNewQuota(item.quota == null ? "" : String(item.quota));
+    setUnitError("");
+    unitDialog.current?.showModal();
   }
 
   function openCountDialog(name: string) {
@@ -267,12 +301,24 @@ export default function ManageClient() {
             </div>
             <button
               type="button"
-              onClick={() => unitDialog.current?.showModal()}
+              onClick={openNewUnitDialog}
               className="min-h-11 rounded-xl bg-[#d84368] px-5 font-bold text-white hover:bg-[#b93054]"
             >
               + Add unit
             </button>
           </div>
+          {completedQuotaUnits.length > 0 && (
+            <div className="mt-5 rounded-2xl border border-[#b9e4d2] bg-[#effaf4] p-4 text-[#216d55]">
+              <strong className="text-sm">Quota completed: {completedQuotaUnits.length}</strong>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {completedQuotaUnits.map((item) => (
+                  <li key={item.name} className="max-w-full rounded-2xl bg-white px-3 py-1 text-xs font-semibold shadow-sm" style={{ overflowWrap: "anywhere" }}>
+                    {item.name} · {item.count}/{item.quota}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="mt-5" role="search">
             <label htmlFor="unit-search" className="sr-only">
               Search units
@@ -291,26 +337,24 @@ export default function ManageClient() {
               {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-[76px] w-full rounded-2xl" />)}
             </div>
           ) : filteredUnits.length ? (
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
               {filteredUnits.map((item) => (
-                <li key={item.name}>
-                  <button
-                    data-aos="fade-up"
-                    type="button"
-                    onClick={() => openCountDialog(item.name)}
-                    aria-label={`Add support count to ${item.name}`}
-                    className={`flex w-full items-center justify-between rounded-2xl border px-4 py-4 text-left transition-colors ${unit === item.name ? "border-[#42aeba] bg-[#edf9fa]" : "border-[#f3dde5] hover:bg-[#fff7f9]"}`}
-                  >
-                    <span>
-                      <strong className="block">{item.name}</strong>
-                      <small className="text-xs text-[#8a6f7a]">
-                        Click to add support count
-                      </small>
-                    </span>
-                    <span className="text-sm text-[#8a6f7a]">
-                      {item.count} supporters
-                    </span>
-                  </button>
+                <li key={item.name} className="min-w-0">
+                  <div data-aos="fade-up" className={`flex min-h-[76px] w-full min-w-0 overflow-hidden rounded-2xl border transition-colors ${unit === item.name ? "border-[#42aeba] bg-[#edf9fa]" : "border-[#f3dde5] bg-white"}`}>
+                    <button
+                      type="button"
+                      onClick={() => openCountDialog(item.name)}
+                      aria-label={`Manage support count for ${item.name}`}
+                      className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 py-3 text-left hover:bg-[#fff7f9]"
+                    >
+                      <strong className="block max-w-full text-sm leading-5" style={{ overflowWrap: "anywhere" }}>{item.name}</strong>
+                      <span className="text-xs text-[#8a6f7a]">{item.count} supporters{item.quota != null ? ` / ${item.quota} quota` : ""}</span>
+                      {item.quota != null && item.count >= item.quota && <span className="text-xs font-bold text-[#216d55]">✓ Quota completed</span>}
+                      <span className="text-[11px] text-[#8a6f7a]">Manage support count</span>
+                      {item.iswingcommittee && <span className="text-[11px] font-semibold text-[#1f8c9d]">Wing committee</span>}
+                    </button>
+                    <button type="button" onClick={() => openEditUnitDialog(item)} aria-label={`Edit ${item.name}`} className="shrink-0 border-l border-[#f3dde5] px-3 text-sm font-semibold text-[#b93054] hover:bg-[#fff1f5]">Edit</button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -336,22 +380,26 @@ export default function ManageClient() {
           ref={unitDialog}
           onClose={() => {
             setNewUnit("");
+            setNewIsWingCommittee(false);
+            setNewQuota("");
+            setEditingUnitName(null);
             setUnitError("");
           }}
+          aria-labelledby="unit-dialog-title"
           className="m-auto w-[min(92vw,420px)] rounded-3xl border-0 p-0 text-[#52263a] shadow-[0_24px_70px_rgba(53,25,40,0.25)] backdrop:bg-[#190b12]/60"
         >
           <div className="p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-bold tracking-[0.16em] text-[#42aeba]">
-                  NEW UNIT
+                  {editingUnitName ? "EDIT UNIT" : "NEW UNIT"}
                 </p>
-                <h2 className="mt-2 text-2xl font-bold">Add a unit</h2>
+                <h2 id="unit-dialog-title" className="mt-2 text-2xl font-bold">{editingUnitName ? "Edit unit" : "Add a unit"}</h2>
               </div>
               <button
                 type="button"
                 onClick={closeUnitDialog}
-                aria-label="Close add unit dialog"
+                aria-label="Close unit dialog"
                 className="rounded-lg px-2 py-1 text-xl text-[#8a6f7a] hover:bg-[#fff1f5]"
               >
                 ×
@@ -374,6 +422,15 @@ export default function ManageClient() {
                 maxLength={80}
                 className="min-h-12 rounded-xl border border-[#e8d4dd] px-4 outline-none focus:border-[#42aeba]"
               />
+              <label className="flex items-center gap-3 rounded-xl border border-[#e8d4dd] bg-[#fffafc] px-4 py-3 text-sm font-semibold">
+                <input type="checkbox" name="iswingcommittee" checked={newIsWingCommittee} onChange={(event) => setNewIsWingCommittee(event.target.checked)} className="size-4 accent-[#d84368]" />
+                Wing committee
+              </label>
+              <div>
+                <label htmlFor="unit-quota" className="mb-2 block text-sm font-semibold">Quota (optional)</label>
+                <input id="unit-quota" name="quota" type="number" min="1" step="1" value={newQuota} onChange={(event) => { setNewQuota(event.target.value); setUnitError(""); }} placeholder="Target supporter count" className="min-h-12 w-full rounded-xl border border-[#e8d4dd] px-4 outline-none focus:border-[#42aeba]" />
+                <p className="mt-1 text-xs text-[#8a6f7a]">Leave blank for no quota.</p>
+              </div>
               {unitError && (
                 <p role="alert" className="text-sm text-[#bf315b]">
                   {unitError}
@@ -388,10 +445,10 @@ export default function ManageClient() {
                   Cancel
                 </button>
                 <button
-                  disabled={addingUnit}
+                  disabled={addingUnit || updatingUnit}
                   className="min-h-11 rounded-xl bg-[#d84368] px-5 font-bold text-white disabled:opacity-50"
                 >
-                  {addingUnit ? "Adding..." : "Add unit"}
+                  {addingUnit || updatingUnit ? "Saving..." : editingUnitName ? "Save changes" : "Add unit"}
                 </button>
               </div>
             </form>

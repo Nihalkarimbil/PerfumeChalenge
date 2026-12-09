@@ -6,6 +6,8 @@ The Express and MongoDB API is in `../backend`. Set it up and run it separately.
 
 Visit `/login` and enter that admin key to open `/manage`. The admin page lists units and adds units through a popup. Click a unit to add or subtract a manual support count; subtraction is limited to that unit's manually added count. You can remove recent individual supporter entries separately. Its session expires after 12 hours. The public campaign page shows the live total and units ordered by supporter count, starting with five and revealing more as you scroll. This frontend needs a running Next.js server; static export hosting is no longer supported.
 
+New and existing units have a Wing committee option and an optional supporter quota. Use Edit beside a unit to change its name, wing status, or quota. The manage page highlights units that reach their quota.
+
 Frontend requests use RTK Query. Next.js API routes check the admin session and forward protected requests to the backend. The admin key is not embedded in the frontend bundle or returned by an API response.
 
 Page sections animate on scroll with AOS, and campaign data shows skeleton placeholders while loading. Reduced motion system preferences disable the animations.

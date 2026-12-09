@@ -15,22 +15,31 @@ import Skeleton from "@/components/Skeleton";
 import CountUp from "@/components/CountUp";
 import SocialWaveCreator from "@/components/SocialWaveCreator";
 
-const podiumStyles = [
-  {
-    card: "border-[#e8c46e] bg-[linear-gradient(105deg,#fff5d9,#ffffff)] shadow-[0_9px_23px_rgba(168,117,24,0.16)]",
-    badge: "bg-[#c58d16] text-white",
-    count: "bg-[linear-gradient(110deg,#b98114,#e1b344)]",
+const groupThemes = {
+  wing: {
+    card: "border-[#f0c6d5] bg-[linear-gradient(105deg,#fff1f6,#ffffff)] shadow-[0_7px_17px_rgba(172,57,100,0.11)]",
+    badge: "bg-[#c53d70] text-white",
+    label: "text-[#b93064]",
+    count: "bg-[linear-gradient(110deg,#a9295d,#d5537d)]",
   },
-  {
-    card: "border-[#c6d2dc] bg-[linear-gradient(105deg,#eef3f7,#ffffff)] shadow-[0_9px_23px_rgba(99,119,137,0.14)]",
-    badge: "bg-[#8798a7] text-white",
-    count: "bg-[linear-gradient(110deg,#718595,#a6b7c4)]",
+  unit: {
+    card: "border-[#92d6d6] bg-[linear-gradient(105deg,#e7f9f8,#ffffff)] shadow-[0_7px_17px_rgba(32,128,137,0.12)]",
+    badge: "bg-[#168b91] text-white",
+    label: "text-[#117b83]",
+    count: "bg-[linear-gradient(110deg,#0e6974,#278d96)]",
   },
-  {
-    card: "border-[#dfb79d] bg-[linear-gradient(105deg,#fff0e5,#ffffff)] shadow-[0_9px_23px_rgba(160,99,66,0.14)]",
-    badge: "bg-[#b97950] text-white",
-    count: "bg-[linear-gradient(110deg,#a96743,#d3956b)]",
-  },
+};
+
+const rankBadgeStyles = [
+  "bg-[#c58d16] text-white",
+  "bg-[#8798a7] text-white",
+  "bg-[#b97950] text-white",
+];
+
+const rankCountStyles = [
+  "bg-[linear-gradient(110deg,#b98114,#e1b344)]",
+  "bg-[linear-gradient(110deg,#718595,#a6b7c4)]",
+  "bg-[linear-gradient(110deg,#a96743,#d3956b)]",
 ];
 
 
@@ -151,19 +160,24 @@ export default function Home() {
         </section>
 
         <section data-aos="fade-up" className="pt-3" aria-labelledby="leaders-title">
-          <div className="mb-[10px] flex items-end justify-between px-[3px]">
-            <div>
+          <div className="mb-[10px] flex items-end justify-between gap-3 px-[3px]">
+            <div className="min-w-0">
               <span className="text-xs font-extrabold tracking-[0.13em] text-[#42aeba]">
-                CAMPAIGN UNITS
+                CAMPAIGN GROUPS
               </span>
               <h2
                 className="mt-1.5 text-2xl font-bold leading-[1.2] tracking-[-0.03em]"
                 id="leaders-title"
               >
-                All units
+                Units &amp; wing committees
               </h2>
             </div>
-            <Trophy className="text-[#42aeba]" size={34} weight="duotone" />
+            <Trophy className="shrink-0 text-[#42aeba]" size={34} weight="duotone" />
+          </div>
+
+          <div className="mb-4 flex flex-wrap gap-3 px-[3px] text-xs font-semibold">
+            <span className="flex items-center gap-1.5 text-[#117b83]"><span className="size-2.5 rounded-full bg-[#168b91]" aria-hidden="true" /> Units</span>
+            <span className="flex items-center gap-1.5 text-[#b93064]"><span className="size-2.5 rounded-full bg-[#c53d70]" aria-hidden="true" /> Wing committees</span>
           </div>
 
           <div className="grid gap-3">
@@ -174,42 +188,43 @@ export default function Home() {
                 <Skeleton className="h-10 w-full" />
               </div>
             ))}
-            {rankedUnits.slice(0, visibleCount).map((unit, index) => (
-              <article
-                data-aos="fade-up"
-                data-aos-delay={Math.min(index * 75, 225)}
-                className={`grid min-h-[82px] grid-cols-[43px_1fr_112px] items-center overflow-hidden rounded-3xl border max-[390px]:grid-cols-[42px_1fr_96px] ${podiumStyles[index]?.card ?? "border-[#f3dde5] bg-white shadow-[0_7px_17px_rgba(98,48,72,0.08)]"}`}
-                key={unit.name}
-              >
-                <span aria-label={`Position ${index + 1}`} className={`ml-2.5 grid size-[34px] place-items-center rounded-full text-xs font-bold ${podiumStyles[index]?.badge ?? "bg-[#fff1cf] text-[#9b6c16]"}`}>
-                  {index + 1}
-                </span>
-                <div className="grid pl-2">
-                  <strong className="text-sm tracking-[0.03em]">
-                    {unit.name}
-                  </strong>
-                  <small className="text-[10px] text-[#8a6f7a]">
-                    Challenge supporters
-                  </small>
-                </div>
-                <span
-                  className={`flex h-full items-center justify-center gap-[7px] text-lg font-bold text-white max-[390px]:text-base ${podiumStyles[index]?.count ?? "bg-[linear-gradient(110deg,#359ca9,#56bec5)]"}`}
-                  aria-label={`${unit.count} supporters`}
+            {rankedUnits.slice(0, visibleCount).map((unit, index) => {
+              const theme = unit.iswingcommittee ? groupThemes.wing : groupThemes.unit;
+              return (
+                <article
+                  data-aos="fade-up"
+                  data-aos-delay={Math.min(index * 75, 225)}
+                  className={`grid min-h-[82px] grid-cols-[43px_minmax(0,1fr)_112px] items-center overflow-hidden rounded-3xl border max-[390px]:grid-cols-[42px_minmax(0,1fr)_96px] ${theme.card}`}
+                  key={unit.name}
                 >
-                  <UsersThree className="size-6" weight="light" />
-                  <CountUp value={unit.count} duration={900 + index * 180} />
-                </span>
-              </article>
-            ))}
+                  <span aria-label={`Position ${index + 1}`} className={`ml-2.5 grid size-[34px] place-items-center rounded-full text-xs font-bold ${rankBadgeStyles[index] ?? theme.badge}`}>
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0 pl-2">
+                    <strong className="block text-sm leading-snug tracking-[0.03em]" style={{ overflowWrap: "anywhere" }}>{unit.name}</strong>
+                    <small className={`text-[10px] font-bold uppercase tracking-[0.06em] ${theme.label}`}>
+                      {unit.iswingcommittee ? "Wing committee" : "Unit"}
+                    </small>
+                  </div>
+                  <span
+                    className={`flex h-full items-center justify-center gap-[7px] text-lg font-bold text-white max-[390px]:text-base ${rankCountStyles[index] ?? theme.count}`}
+                    aria-label={`${unit.count} supporters`}
+                  >
+                    <UsersThree className="size-6" weight="light" />
+                    <CountUp value={unit.count} duration={900 + index * 180} />
+                  </span>
+                </article>
+              );
+            })}
             {unitsError && <p role="alert" className="rounded-2xl bg-white p-5 text-sm text-[#8a6f7a]">Unit list is temporarily unavailable.</p>}
-            {!unitsLoading && !unitsError && rankedUnits.length === 0 && <p className="rounded-2xl bg-white p-5 text-sm text-[#8a6f7a]">No units yet.</p>}
+            {!unitsLoading && !unitsError && rankedUnits.length === 0 && <p className="rounded-2xl bg-white p-5 text-sm text-[#8a6f7a]">No units or wing committees yet.</p>}
           </div>
           {hasMoreUnits && (
             <div ref={loadMoreRef} className="mt-5 text-center">
               <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 5, rankedUnits.length))} className="min-h-11 rounded-xl border border-[#e8d4dd] bg-white px-5 text-sm font-bold text-[#52263a] hover:bg-[#fff1f5]">
-                Show more units
+                Show more groups
               </button>
-              <p role="status" className="mt-2 text-xs text-[#8a6f7a]">Showing {Math.min(visibleCount, rankedUnits.length)} of {rankedUnits.length} units</p>
+              <p role="status" className="mt-2 text-xs text-[#8a6f7a]">Showing {Math.min(visibleCount, rankedUnits.length)} of {rankedUnits.length} groups</p>
             </div>
           )}
         </section>

@@ -25,9 +25,17 @@ export const api = createApi({
       transformResponse: (response: { units: Unit[] }) => response.units,
       providesTags: ["Units"],
     }),
-    addUnit: builder.mutation<Unit, string>({
-      query: (name) => ({ url: "admin/units", method: "POST", body: { name } }),
+    addUnit: builder.mutation<Unit, { name: string; iswingcommittee: boolean; quota: number | null }>({
+      query: (body) => ({ url: "admin/units", method: "POST", body }),
       invalidatesTags: ["Units"],
+    }),
+    editUnit: builder.mutation<Unit, { currentName: string; name: string; iswingcommittee: boolean; quota: number | null }>({
+      query: ({ currentName, name, iswingcommittee, quota }) => ({
+        url: `admin/units/${encodeURIComponent(currentName)}`,
+        method: "PATCH",
+        body: { name, iswingcommittee, quota },
+      }),
+      invalidatesTags: ["Stats", "Supporters", "Units"],
     }),
     adjustSupportCount: builder.mutation<Unit, { name: string; count: number }>({
       query: (body) => ({ url: "admin/units/support-count", method: "POST", body }),
@@ -56,6 +64,7 @@ export const {
   useGetSupportersQuery,
   useGetUnitsQuery,
   useAddUnitMutation,
+  useEditUnitMutation,
   useAdjustSupportCountMutation,
   useAddSupporterMutation,
   useRemoveSupporterMutation,
