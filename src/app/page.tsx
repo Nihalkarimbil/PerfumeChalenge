@@ -36,10 +36,16 @@ const rankBadgeStyles = [
   "bg-[#b97950] text-white",
 ];
 
+const rankCardStyles = [
+  "border-[#e8d698] bg-[linear-gradient(105deg,#fff7dd,#fffdf5_70%,#ffffff)] shadow-[0_7px_17px_rgba(171,125,28,0.13)]",
+  "border-[#cedbe2] bg-[linear-gradient(105deg,#eaf2f5,#f8fbfc_70%,#ffffff)] shadow-[0_7px_17px_rgba(105,130,145,0.12)]",
+  "border-[#e2c6b2] bg-[linear-gradient(105deg,#fff0e7,#fff9f5_70%,#ffffff)] shadow-[0_7px_17px_rgba(159,103,69,0.12)]",
+];
+
 const rankCountStyles = [
-  "bg-[linear-gradient(110deg,#b98114,#e1b344)]",
-  "bg-[linear-gradient(110deg,#718595,#a6b7c4)]",
-  "bg-[linear-gradient(110deg,#a96743,#d3956b)]",
+  "bg-[linear-gradient(110deg,#bd891b,#e4b847)]",
+  "bg-[linear-gradient(110deg,#7893a1,#a4bac7)]",
+  "bg-[linear-gradient(110deg,#af704d,#d49b74)]",
 ];
 
 
@@ -194,7 +200,7 @@ export default function Home() {
                 <article
                   data-aos="fade-up"
                   data-aos-delay={Math.min(index * 75, 225)}
-                  className={`grid min-h-[82px] grid-cols-[43px_minmax(0,1fr)_112px] items-center overflow-hidden rounded-3xl border max-[390px]:grid-cols-[42px_minmax(0,1fr)_96px] ${theme.card}`}
+                  className={`grid min-h-[82px] grid-cols-[43px_minmax(0,1fr)_112px] items-center overflow-hidden rounded-3xl border max-[390px]:grid-cols-[42px_minmax(0,1fr)_96px] ${rankCardStyles[index] ?? theme.card}`}
                   key={unit.name}
                 >
                   <span aria-label={`Position ${index + 1}`} className={`ml-2.5 grid size-[34px] place-items-center rounded-full text-xs font-bold ${rankBadgeStyles[index] ?? theme.badge}`}>
